@@ -1,0 +1,30 @@
+name: Send reminders
+
+on:
+  schedule:
+    # Hourly at :45 during afternoon/evening Pacific. notify.py decides which
+    # reminder (if any) is due, so daylight saving time doesn't matter.
+    - cron: "45 22,23,0,1,2,3,4,5 * * *"
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Send one now (afternoon, evening, or sunday)"
+        required: true
+        default: afternoon
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pywebpush==2.0.3
+      - name: Send
+        env:
+          KIND: ${{ github.event.inputs.kind }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+          VAPID_EMAIL: ${{ secrets.VAPID_EMAIL }}
+        run: python scripts/notify.py

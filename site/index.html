@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Homework">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Homework</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d1e21; --soft: #6b6d73; --line: #e6e2d9; --tint: #faf8f4;
+    --accent: #2f6f5e; --accent-soft: #e3efe9; --warn: #b5651d; --warn-soft: #fbeee0;
+    --red: #b8433a; --red-soft: #fbe6e3; --test: #7a3fb0; --test-soft: #f1e8fa;
+    --bio: #3a8a5c; --english: #c0504d; --geometry: #2f6db5; --history: #a8792a; --spanish: #d0743c; --other: #888;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16171a; --card: #212226; --ink: #f0efea; --soft: #9a9ca3; --line: #2f3035; --tint: #1c1d20;
+      --accent: #6cc3a5; --accent-soft: #1f3530; --warn: #f0a868; --warn-soft: #3a2a1c;
+      --red: #f08a80; --red-soft: #3d2220; --test: #c39bea; --test-soft: #2e2240;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    padding: max(18px, env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+    max-width: 600px; margin: 0 auto;
+  }
+  header { margin: 8px 4px 16px; }
+  .date { color: var(--soft); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 0; letter-spacing: -.02em; text-wrap: balance; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 24px 4px 8px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
+  h2 small { text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .sub { color: var(--soft); font-size: 15px; margin: 8px 4px 0; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; margin: 12px 4px 0; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s ease; }
+  .card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); overflow: hidden; }
+  .row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border-top: 1px solid var(--line); cursor: pointer; user-select: none; }
+  .row:first-child { border-top: 0; }
+  .box { flex: 0 0 28px; height: 28px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; transition: all .18s ease; }
+  .row.done .box { background: var(--accent); border-color: var(--accent); }
+  .box svg { width: 16px; height: 16px; opacity: 0; transform: scale(.5); transition: all .18s ease; }
+  .row.done .box svg { opacity: 1; transform: scale(1); }
+  .row.test .box { border-style: dashed; border-color: var(--test); }
+  .main { flex: 1; }
+  .title { font-weight: 600; }
+  .row.done .title { color: var(--soft); text-decoration: line-through; }
+  .meta { font-size: 14px; color: var(--soft); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+  .soon { color: var(--warn); font-weight: 600; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: .05em; padding: 2px 6px; border-radius: 6px; background: var(--test-soft); color: var(--test); }
+  .tag.late { background: var(--warn-soft); color: var(--warn); }
+  .why { font-size: 14px; color: var(--accent); margin-top: 4px; }
+  .mins { flex: none; font: 600 13px/1 inherit; font-family: inherit; color: var(--soft); background: var(--tint); border: 1px solid var(--line); border-radius: 8px; padding: 6px 7px; cursor: pointer; margin-top: 2px; }
+  .go { flex: none; color: var(--soft); padding: 4px 6px; margin: -2px -6px 0 -4px; text-decoration: none; font-size: 20px; }
+  .num { flex: 0 0 18px; font-weight: 800; color: var(--accent); font-size: 15px; text-align: center; margin-top: 4px; }
+  .more { padding: 12px 14px; color: var(--accent); font-weight: 600; border-top: 1px solid var(--line); cursor: pointer; font-size: 15px; }
+  .empty { padding: 22px 16px; text-align: center; color: var(--soft); }
+  .banner { display: flex; gap: 12px; align-items: center; background: var(--warn-soft); border-radius: 16px; padding: 14px; cursor: pointer; margin-bottom: 10px; }
+  .banner b { color: var(--warn); }
+  .banner .chev { margin-left: auto; color: var(--warn); font-size: 20px; }
+  .heads { padding: 4px 0; }
+  .heads div { display: flex; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+  .heads div:first-child { border-top: 0; }
+  .heads i { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--warn); }
+  .heads i.red { background: var(--red); } .heads i.purple { background: var(--test); }
+  footer { color: var(--soft); font-size: 13px; text-align: center; margin-top: 26px; }
+  /* week */
+  .wday { border-top: 1px solid var(--line); }
+  .wday:first-child { border-top: 0; }
+  .whead { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; cursor: pointer; }
+  .whead b { font-size: 16px; }
+  .whead .lbl { font-size: 13px; color: var(--soft); background: var(--tint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .whead .cap { margin-left: auto; font-size: 13px; color: var(--soft); white-space: nowrap; }
+  .whead .cap.over { color: var(--red); font-weight: 700; }
+  .bar { height: 5px; background: var(--line); border-radius: 3px; margin: 0 14px 8px; overflow: hidden; }
+  .bar div { height: 100%; background: var(--accent); }
+  .bar div.over { background: var(--red); }
+  .wday .row { border-top: 0; padding: 7px 14px; }
+  .wday .row .box { flex-basis: 22px; height: 22px; }
+  .wday .row .box svg { width: 13px; height: 13px; }
+  .wday .row .title { font-size: 15px; }
+  .wday .row .meta { font-size: 13px; }
+  .duechips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 14px 12px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--tint); border: 1px solid var(--line); color: var(--ink); display: inline-flex; align-items: center; gap: 5px; }
+  .chip.test { background: var(--test-soft); border-color: transparent; color: var(--test); }
+  .free { font-size: 14px; color: var(--soft); padding: 0 14px 12px; }
+  /* month */
+  .mnav { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; }
+  .mnav b { font-size: 18px; }
+  .mnav button { background: var(--card); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; width: 44px; height: 40px; font-size: 18px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .grid .dow { font-size: 11px; font-weight: 700; color: var(--soft); text-align: center; padding: 8px 0; text-transform: uppercase; }
+  .cell { min-height: 66px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); padding: 5px 4px; cursor: pointer; position: relative; }
+  .cell:nth-child(7n+1) { border-left: 0; }
+  .cell.out { opacity: .35; }
+  .cell.today .n { background: var(--accent); color: white; border-radius: 50%; }
+  .cell .n { font-size: 13px; font-weight: 700; width: 22px; height: 22px; display: grid; place-items: center; }
+  .cell .dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+  .cell .dots .dot { width: 7px; height: 7px; }
+  .cell .t { font-size: 10px; font-weight: 800; color: var(--test); margin-top: 2px; }
+  .cell .busy { position: absolute; top: 6px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--soft); }
+  .cell.heavy { background: var(--warn-soft); }
+  .cell.overload { background: var(--red-soft); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--soft); margin: 10px 4px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  /* schedule */
+  .srow { padding: 12px 14px; border-top: 1px solid var(--line); }
+  .srow:first-child { border-top: 0; }
+  .srow .top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .srow .top b { width: 92px; flex: none; }
+  .srow input { flex: 1; font: inherit; font-size: 16px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); border-radius: 10px; padding: 8px 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opt { font: inherit; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 11px; cursor: pointer; min-height: 36px; }
+  .opt.on { background: var(--accent); color: white; border-color: var(--accent); }
+  .help { font-size: 15px; color: var(--soft); padding: 12px 14px; }
+  .help p { margin: 0 0 8px; }
+  button.btn { font: inherit; background: var(--accent); color: white; border: 0; border-radius: 12px; padding: 13px 16px; font-weight: 700; width: 100%; cursor: pointer; }
+  button.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .small-btn { font: inherit; background: var(--accent-soft); color: var(--accent); border: 0; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .status { display: flex; align-items: center; gap: 8px; font-weight: 600; padding: 12px 14px 0; }
+  .status i { width: 10px; height: 10px; border-radius: 50%; background: var(--soft); }
+  .status i.on { background: var(--accent); }
+  /* tabs */
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav.tabs button { flex: 1; max-width: 140px; background: none; border: 0; font: inherit; font-size: 11px; font-weight: 700; color: var(--soft); padding: 6px 0 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  nav.tabs button svg { width: 24px; height: 24px; }
+  nav.tabs button.on { color: var(--accent); }
+  /* sheet + toast */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 10; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s ease; z-index: 11; max-width: 600px; margin: 0 auto; }
+  .sheet.show { transform: translateY(0); }
+  .sheet h3 { margin: 4px 4px 6px; font-size: 22px; }
+  .sheet .note { margin: 0 4px 14px; color: var(--soft); }
+  .steps { margin: 0 4px 16px; padding-left: 20px; }
+  .steps li { margin: 4px 0; }
+  .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; opacity: 0; transition: all .25s ease; z-index: 20; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  textarea.code { width: 100%; height: 90px; font: 12px/1.3 ui-monospace, Menlo, monospace; border-radius: 10px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="date" id="date"></div>
+  <h1 id="h1">Loading…</h1>
+  <div class="progress" id="progressWrap" hidden><div id="progress"></div></div>
+  <div class="sub" id="sub"></div>
+</header>
+<main id="view"></main>
+<footer id="footer"></footer>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5 5.5-6"/></svg>Today</button>
+  <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Week</button>
+  <button data-tab="month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Month</button>
+  <button data-tab="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>My time</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script src="planner.js"></script>
+<script>
+{
+  // ======= config =======
+  const VAPID_PUBLIC_KEY = "BDOf3rJ58rkTTBmAU9LzmLOvYPhY_DPRv5Y1gC59lH6PIyjthxPpDd9LB7BRUOrgzMU3XLNwiqXoUILPJ4NG5Gw";
+  const COLORS = { Bio: "var(--bio)", English: "var(--english)", Geometry: "var(--geometry)", History: "var(--history)", Spanish: "var(--spanish)" };
+  const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  const MIN_OPTS = [0, 30, 45, 60, 90, 120, 180];
+  const EST_OPTS = [10, 15, 20, 30, 45, 60, 90, 120];
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let DATA = null, STATE = HW.defaultState(), P = null, tab = "today", monthOffset = 0, showRest = false;
+
+  // ======= state =======
+  async function save() { await HW.saveState(STATE); updateBadge(); }
+  function isDone(id) { return !!STATE.done[id]; }
+  function toggleDone(id, earlier) {
+    if (STATE.done[id]) delete STATE.done[id]; else STATE.done[id] = earlier ? 1 : Date.now();
+    save(); return isDone(id);
+  }
+  function updateBadge() {
+    try {
+      if (!P) return;
+      const n = P.days[0].tasks.length;
+      if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge();
+    } catch {}
+  }
+
+  // ======= tips =======
+  function tipFor(t) {
+    const s = t.title.toLowerCase();
+    if (t.kind === "study") return "Quiz yourself or redo old problems — don't just reread.";
+    if (/rough draft|essay|dbq/.test(s)) return "First step: write 3 bullet points. Rough is fine.";
+    if (/outline/.test(s)) return "First step: list your 3 main points.";
+    if (/notes/.test(s)) return "First step: open the slides and copy the headings.";
+    if (/reading/.test(s)) return "First step: set a 20 min timer and start page 1.";
+    if (/project|power ?point/.test(s)) return "First step: pick your idea and write one sentence about it.";
+    if (/packet|practice|review/.test(s)) return "First step: do 5 problems, then take a break.";
+    return "";
+  }
+
+  // ======= rows =======
+  function rowHTML(t, o = {}) {
+    const isTest = t.kind === "test";
+    const d = isDone(t.id);
+    const due = HW.dueText(t, P.today);
+    const reason = o.reason && t.reason ? t.reason : due;
+    const soon = /today|tomorrow|Was due|Catch-up|Test is tomorrow/.test(reason);
+    const tip = o.tip && !d ? tipFor(t) : "";
+    const m = t.min || HW.estimate(t, STATE);
+    return `<div class="row ${d ? "done" : ""} ${isTest ? "test" : ""}" data-id="${esc(t.id)}">
+      ${o.num ? `<div class="num">${o.num}</div>` : ""}
+      <div class="box">${isTest ? "" : CHECK}</div>
+      <div class="main">
+        <div class="title">${esc(t.title)}</div>
+        <div class="meta"><span class="dot" style="background:${COLORS[t.course] || "var(--other)"}"></span>${esc(t.course)} · <span class="${soon ? "soon" : ""}">${esc(reason)}</span>${isTest ? ' <span class="tag">TEST</span>' : ""}${t.overdue ? ' <span class="tag late">LATE</span>' : ""}</div>
+        ${o.reason && t.reason && t.reason !== due && !t.overdue ? `<div class="why">${esc(due)}</div>` : ""}
+        ${tip ? `<div class="why">${esc(tip)}</div>` : ""}
+        ${o.ask ? `<div style="margin-top:8px"><button class="small-btn" data-ask="${esc(t.id)}">Copy note to teacher</button></div>` : ""}
+      </div>
+      ${!isTest && !o.noMins ? `<button class="mins" data-mins="${esc(t.id)}" aria-label="Time estimate">~${m}m</button>` : ""}
+      ${t.url && !o.noLink ? `<a class="go" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="Open in Canvas">›</a>` : ""}
+    </div>`;
+  }
+  const findItem = id => {
+    for (const d of P.days) for (const t of d.tasks.concat(d.doneToday || [])) if (t.id === id) return t;
+    return DATA.items.find(i => i.id === id) || null;
+  };
+
+  // ======= views =======
+  function header(title, sub, prog) {
+    $("h1").textContent = title; $("sub").textContent = sub || "";
+    $("progressWrap").hidden = prog == null;
+    if (prog != null) $("progress").style.width = (prog * 100) + "%";
+  }
+
+  function viewToday() {
+    const d0 = P.days[0], open = d0.tasks, doneT = d0.doneToday;
+    const focus = open.slice(0, 3), rest = open.slice(3);
+    const total = focus.length + doneT.length;
+    const night = new Date().getHours() >= 15 ? "Tonight" : "Today";
+    if (!open.length && !doneT.length) header("Nothing planned " + night.toLowerCase() + ".", d0.cap === 0 ? "Day off from homework. Enjoy it." : "You're ahead. Enjoy it, or get a head start below.");
+    else if (!open.length) header("You're done for " + night.toLowerCase() + ".", "Nice work. That's the whole plan.", 1);
+    else header(`${night}: ${focus.length === 1 ? "1 thing" : focus.length + " things"}${rest.length ? " first" : ""}.`,
+      (doneT.length ? `${doneT.length} done. ` : "") + `About ${focus.reduce((a, t) => a + t.min, 0)} min${d0.label ? " · " + d0.label : ""}.`,
+      total ? doneT.length / (doneT.length + open.length) : 0);
+
+    let h = "";
+    const overdue = P.overdue.filter(t => !isDone(t.id));
+    if (overdue.length) h += `<div class="banner" id="behind"><div><b>${overdue.length} past due.</b> That's OK — there's a catch-up plan.</div><div class="chev">›</div></div>`;
+
+    if (P.warnings.length) {
+      h += `<h2>Heads up</h2><div class="card heads">` + P.warnings.slice(0, 3).map(w => `<div><i class="${w.level}"></i><span>${esc(w.text)}</span></div>`).join("") + `</div>`;
+    }
+
+    h += `<h2>The plan <small>${d0.cap ? "~" + d0.cap + " min free" : "no homework time set"}</small></h2><div class="card">`;
+    let n = 0;
+    doneT.forEach(t => h += rowHTML(t, { num: ++n, reason: true }));
+    focus.forEach(t => h += rowHTML(t, { num: ++n, tip: n === doneT.length + 1, reason: true }));
+    if (!focus.length && !doneT.length) h += `<div class="empty">Nothing on the plan for ${night.toLowerCase()}.</div>`;
+    if (rest.length) {
+      if (showRest) rest.forEach(t => h += rowHTML(t, { reason: true }));
+      h += `<div class="more" id="toggleRest">${showRest ? "Hide" : `If you have time after these (${rest.length})`}</div>`;
+    }
+    h += `</div>`;
+    if (rest.length && !showRest) h += `<div class="sub">Too much for one night? Do the top 3. Anything left over moves into tomorrow's plan.</div>`;
+
+    // get ahead
+    const next = P.days[1];
+    if (!rest.length && next && next.tasks.length) {
+      h += `<h2>Get ahead <small>planned for ${HW.weekday(next.date)}</small></h2><div class="card">` + next.tasks.slice(0, 3).map(t => rowHTML(t, { reason: true })).join("") + `</div>`;
+    }
+    if (P.tests.length) h += `<h2>Tests coming up</h2><div class="card">` + P.tests.slice(0, 5).map(t => rowHTML(t)).join("") + `</div>`;
+    return h;
+  }
+
+  function viewWeek() {
+    const week = P.days.slice(0, 7);
+    const load = week.reduce((a, d) => a + d.load, 0), cap = week.reduce((a, d) => a + (d.i ? d.cap : d.capLeft), 0);
+    header("Your week", `About ${(load / 60).toFixed(1)} hrs of work planned · ${(cap / 60).toFixed(1)} hrs free`);
+    let h = `<div class="card">`;
+    for (const d of week) {
+      const c = d.i ? d.cap : d.capLeft, over = d.load > c + 10;
+      const pct = c ? Math.min(100, d.load / c * 100) : (d.load ? 100 : 0);
+      h += `<div class="wday"><div class="whead" data-day="${d.key}"><b>${d.i === 0 ? "Today" : d.i === 1 ? "Tomorrow" : HW.weekday(d.date)}</b>${d.label ? `<span class="lbl">${esc(d.label)}</span>` : ""}<span class="cap ${over ? "over" : ""}">${d.load} / ${c} min</span></div>
+        <div class="bar"><div class="${over ? "over" : ""}" style="width:${pct}%"></div></div>`;
+      d.tasks.forEach(t => h += rowHTML(t, { reason: true, noMins: true, noLink: true }));
+      if (d.i === 0) d.doneToday.forEach(t => h += rowHTML(t, { noMins: true, noLink: true }));
+      if (!d.tasks.length && !(d.i === 0 && d.doneToday.length)) h += `<div class="free">${c ? "Free night — nothing planned." : "No homework time."}</div>`;
+      if (d.due.length) h += `<div class="duechips">` + d.due.map(x => `<span class="chip ${x.kind === "test" ? "test" : ""}"><span class="dot" style="background:${COLORS[x.course] || "var(--other)"}"></span>${x.kind === "test" ? "Test: " : "Due: "}${esc(x.course)}${x.kind === "test" ? "" : " · " + esc(x.title.slice(0, 26))}</span>`).join("") + `</div>`;
+      h += `</div>`;
+    }
+    h += `</div><div class="sub">Tap a day to change how much time you have that day.</div>`;
+    return h;
+  }
+
+  function viewMonth() {
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + monthOffset);
+    const y = base.getFullYear(), m = base.getMonth();
+    header(base.toLocaleDateString([], { month: "long", year: "numeric" }), "Dots are due dates. Shaded days are heavy.");
+    const first = new Date(y, m, 1), start = HW.addDays(first, -first.getDay());
+    const byKey = {}; P.days.forEach(d => byKey[d.key] = d);
+    const dueByKey = {};
+    DATA.items.forEach(it => { const k = HW.dayKey(it.due); (dueByKey[k] = dueByKey[k] || []).push(it); });
+    let h = `<div class="mnav"><button id="mPrev" aria-label="Previous month">‹</button><b>${base.toLocaleDateString([], { month: "long" })}</b><button id="mNext" aria-label="Next month">›</button></div><div class="card"><div class="grid">`;
+    ["S", "M", "T", "W", "T", "F", "S"].forEach(x => h += `<div class="dow">${x}</div>`);
+    for (let i = 0; i < 42; i++) {
+      const d = HW.addDays(start, i), k = HW.dayKey(d);
+      if (i >= 35 && d.getMonth() !== m) break;
+      const pd = byKey[k], due = dueByKey[k] || [], cap = HW.capacity(d, STATE);
+      let cls = "cell";
+      if (d.getMonth() !== m) cls += " out";
+      if (k === HW.dayKey(new Date())) cls += " today";
+      if (pd) { const c = pd.i ? pd.cap : pd.capLeft; if (pd.load > c + 10) cls += " overload"; else if (c && pd.load / c > 0.75) cls += " heavy"; }
+      const tests = due.filter(x => x.kind === "test"), work = due.filter(x => x.kind !== "test");
+      h += `<div class="${cls}" data-day="${k}"><div class="n">${d.getDate()}</div>${cap.label ? '<span class="busy"></span>' : ""}
+        <div class="dots">${work.slice(0, 6).map(x => `<span class="dot" style="background:${COLORS[x.course] || "var(--other)"}"></span>`).join("")}</div>
+        ${tests.length ? `<div class="t">TEST</div>` : ""}</div>`;
+    }
+    h += `</div></div><div class="legend"><span><span class="sw" style="background:var(--warn-soft)"></span>Heavy</span><span><span class="sw" style="background:var(--red-soft)"></span>Overloaded</span><span><span class="dot" style="background:var(--soft)"></span>Busy (practice, plans)</span></div>
+      <div class="sub">Tap a day to see what's due and block off time.</div>`;
+    return h;
+  }
+
+  function viewSchedule() {
+    header("My time", "Tell the planner when you're busy. It plans homework around practice, plans and family time.");
+    let h = `<h2>A normal week</h2><div class="card">`;
+    [1, 2, 3, 4, 5, 6, 0].forEach(wd => {
+      const w = STATE.week[wd] || { min: 60, label: "" };
+      h += `<div class="srow"><div class="top"><b>${DAYS[wd]}</b><input data-wlabel="${wd}" value="${esc(w.label)}" placeholder="Practice, game, plans…" maxlength="40"></div>
+        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${w.min === v ? "on" : ""}" data-wmin="${wd}" data-v="${v}">${v === 0 ? "None" : v < 60 ? v + "m" : (v / 60) + (v === 60 ? " hr" : " hrs")}</button>`).join("")}</div></div>`;
+    });
+    h += `</div><div class="sub">The buttons are how much homework time you realistically have that day. For one-off things (a party, a trip), tap the day in Month or Week.</div>`;
+
+    const ov = Object.entries(STATE.overrides).filter(([k]) => k >= HW.dayKey(new Date())).sort();
+    if (ov.length) {
+      h += `<h2>Special days</h2><div class="card">` + ov.map(([k, v]) => {
+        const d = new Date(k + "T12:00");
+        return `<div class="row" data-day="${k}" style="cursor:pointer"><div class="main"><div class="title">${d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}${v.label ? " · " + esc(v.label) : ""}</div><div class="meta">${v.min ? v.min + " min of homework time" : "No homework time"}</div></div><span class="go">›</span></div>`;
+      }).join("") + `</div>`;
+    }
+
+    h += `<h2>Notifications</h2><div class="card" id="notifCard">${notifHTML()}</div>`;
+    h += `<h2>How it works</h2><div class="card"><div class="help">
+      <p>Assignments come from Canvas automatically, a few times a day.</p>
+      <p>The planner gives each night only what fits in your free time, moves work earlier when a busy day is coming, and spreads out test studying.</p>
+      <p>Tap the <b>~30m</b> button on anything to change how long it'll take — the plan adjusts.</p>
+      <p>Your check-offs stay on this phone.</p></div></div>`;
+    return h;
+  }
+
+  // ======= notifications =======
+  const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  function notifHTML() {
+    const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const perm = supported ? Notification.permission : "unsupported";
+    if (!supported && /iPhone|iPad/.test(navigator.userAgent) && !standalone())
+      return `<div class="help"><p><b>First, add this app to your Home Screen:</b> tap the Share button in Safari, then "Add to Home Screen." Open it from there and come back to this tab.</p></div>`;
+    if (!supported) return `<div class="help"><p>This browser can't do notifications. Open the app from your Home Screen (iPhone) or in Chrome (Android).</p></div>`;
+    if (perm === "denied") return `<div class="help"><p>Notifications are blocked. Turn them on in Settings → Notifications → Homework.</p></div>`;
+    if (perm !== "granted") return `<div class="help"><p>Get your plan at 3:45pm, a check-in at 8:45pm if things are still unchecked, and a week preview Sunday afternoon.</p></div><div style="padding:0 14px 14px"><button class="btn" id="enableNotif">Turn on notifications</button></div>`;
+    return `<div class="status"><i class="on"></i>Notifications are on</div>
+      <div class="help"><p>One last step: send the link code below to whoever set up the app, so the reminders can reach this phone.</p>
+      <textarea class="code" id="subCode" readonly>Loading…</textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="small-btn" id="copySub">Copy link code</button><button class="small-btn" id="testNotif">Send a test</button></div></div>`;
+  }
+  const b64ToBytes = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  async function getSub(create) {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY) });
+    return sub;
+  }
+  async function fillSubCode() {
+    const el = $("subCode"); if (!el) return;
+    try { const sub = await getSub(true); el.value = JSON.stringify(sub); }
+    catch (e) { el.value = "Couldn't connect: " + e.message; }
+  }
+
+  // ======= sheets =======
+  function openSheet(html) { $("sheet").innerHTML = html; $("sheetBg").style.display = "block"; requestAnimationFrame(() => $("sheet").classList.add("show")); }
+  function closeSheet() { $("sheet").classList.remove("show"); setTimeout(() => { $("sheetBg").style.display = "none"; render(); }, 250); }
+  let sheetRefresh = null;
+
+  function catchUpSheet() {
+    const od = P.overdue.slice().sort((a, b) => new Date(b.due) - new Date(a.due));
+    if (!od.filter(t => !isDone(t.id)).length) { openSheet(`<h3>All caught up 🎉</h3><p class="note">Nothing past due.</p><button class="btn" data-close>Back</button>`); return; }
+    const planned = {}; P.days.forEach(d => d.tasks.forEach(t => { if (t.overdue) planned[t.id] = d; }));
+    let h = `<h3>Catch-up plan</h3><p class="note">Being behind feels huge, but it's just a list. The planner already spread these out, about one a day:</p>
+      <ol class="steps"><li><b>Already turned something in?</b> Check it off.</li><li><b>Do tonight's catch-up item</b> after your top 3.</li><li><b>Stuck or running out of time?</b> Copy a note to the teacher. Asking early almost always helps.</li></ol><div class="card">`;
+    od.forEach(t => { const pd = planned[t.id]; h += rowHTML(Object.assign({}, t, { reason: pd ? "Planned " + (pd.i === 0 ? "tonight" : HW.weekday(pd.date)) : "" }), { ask: true, reason: true, noMins: true }); });
+    h += `</div><div style="height:14px"></div><button class="btn ghost" data-close>Back to the plan</button>`;
+    openSheet(h);
+  }
+
+  function setupSheet() {
+    const past = DATA.items.filter(i => i.kind !== "test" && new Date(i.due) < new Date() && Date.now() - new Date(i.due) < 14 * HW.DAY).sort((a, b) => new Date(b.due) - new Date(a.due));
+    if (!past.length) { STATE.setupDone = true; save(); return; }
+    openSheet(`<h3>Quick setup</h3><p class="note">Tap everything here you've <b>already turned in</b>. Whatever's left becomes a catch-up plan.</p><div class="card">${past.map(t => rowHTML(t, { noMins: true })).join("")}</div>
+      <div style="height:14px"></div><button class="btn" data-setup-done>Done</button>`);
+  }
+
+  function daySheet(k) {
+    const d = new Date(k + "T12:00"), cap = HW.capacity(d, STATE), pd = P.days.find(x => x.key === k);
+    const due = DATA.items.filter(it => HW.dayKey(it.due) === k);
+    const isPast = k < HW.dayKey(new Date());
+    let h = `<h3>${d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</h3>`;
+    h += `<h2>Due this day</h2><div class="card">${due.length ? due.map(t => rowHTML(t, { noMins: true })).join("") : `<div class="empty">Nothing due.</div>`}</div>`;
+    if (pd) h += `<h2>Planned work <small>${pd.load} min</small></h2><div class="card">${pd.tasks.length ? pd.tasks.map(t => rowHTML(t, { reason: true, noLink: true })).join("") : `<div class="empty">Nothing planned.</div>`}</div>`;
+    if (!isPast) {
+      h += `<h2>Homework time this day</h2><div class="card"><div class="srow"><div class="top"><input id="ovLabel" value="${esc(cap.label)}" placeholder="What's going on? (game, party, family dinner…)" maxlength="40"></div>
+        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${cap.min === v ? "on" : ""}" data-ovmin="${k}" data-v="${v}">${v === 0 ? "None" : v < 60 ? v + "m" : (v / 60) + (v === 60 ? " hr" : " hrs")}</button>`).join("")}</div></div>
+        ${cap.override ? `<div style="padding:0 14px 14px"><button class="small-btn" data-ovreset="${k}">Reset to a normal ${DAYS[d.getDay()]}</button></div>` : ""}</div>`;
+    }
+    h += `<div style="height:14px"></div><button class="btn ghost" data-close>Done</button>`;
+    sheetRefresh = () => daySheet(k);
+    openSheet(h);
+  }
+
+  function minsSheet(id) {
+    const t = findItem(id); if (!t) return;
+    const cur = HW.estimate(t, STATE);
+    openSheet(`<h3>How long will this take?</h3><p class="note">${esc(t.title)}</p><div class="chips" style="padding:0 4px">${EST_OPTS.map(v => `<button class="opt ${cur === v ? "on" : ""}" data-est="${esc(id)}" data-v="${v}">${v < 60 ? v + " min" : v / 60 + (v === 60 ? " hr" : " hrs")}</button>`).join("")}</div>
+      <div style="height:18px"></div><button class="btn ghost" data-close>Done</button>`);
+  }
+
+  // ======= render =======
+  function render() {
+    if (!DATA) return;
+    P = HW.plan(DATA.items, STATE);
+    $("date").textContent = new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    $("view").innerHTML = tab === "today" ? viewToday() : tab === "week" ? viewWeek() : tab === "month" ? viewMonth() : viewSchedule();
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    const upd = new Date(DATA.updated), stale = Date.now() - upd > HW.DAY;
+    $("footer").textContent = (stale ? "⚠︎ " : "") + "Synced from Canvas " + upd.toLocaleDateString([], { weekday: "short" }) + " " + HW.fmtTime(upd) + (stale ? " — may be out of date" : "");
+    if (tab === "schedule") fillSubCode();
+    updateBadge();
+  }
+
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+
+  // ======= events =======
+  document.addEventListener("click", async e => {
+    const el = s => e.target.closest(s);
+    let x;
+    if ((x = el("#tabs button"))) { tab = x.dataset.tab; monthOffset = 0; showRest = false; render(); scrollTo(0, 0); return; }
+    if ((x = el("[data-ask]"))) {
+      const t = findItem(x.dataset.ask), d = HW.addDays(new Date(), 2);
+      const note = `Hi${t.teacher ? " Mr./Ms. " + t.teacher : ""},\n\nI'm behind on "${t.title}" for ${t.course}. Could I still turn it in by ${HW.weekday(d)}? I'm working on catching up.\n\nThank you,\n`;
+      try { await navigator.clipboard.writeText(note); toast("Copied — paste it in an email or Canvas message"); } catch { openSheet(`<h3>Copy this note</h3><textarea class="code" style="height:160px">${esc(note)}</textarea><div style="height:12px"></div><button class="btn ghost" data-close>Done</button>`); }
+      return;
+    }
+    if ((x = el("[data-mins]"))) { minsSheet(x.dataset.mins); return; }
+    if ((x = el("[data-est]"))) { STATE.est[x.dataset.est] = +x.dataset.v; await save(); closeSheet(); toast("Plan updated"); return; }
+    if (el(".go") && !el("[data-day]")) return;
+    if (el("[data-close]") || e.target.id === "sheetBg") { sheetRefresh = null; closeSheet(); return; }
+    if (el("[data-setup-done]")) { STATE.setupDone = true; await save(); closeSheet(); return; }
+    if (el("#behind")) { catchUpSheet(); return; }
+    if (el("#toggleRest")) { showRest = !showRest; render(); return; }
+    if (el("#mPrev")) { monthOffset--; render(); return; }
+    if (el("#mNext")) { monthOffset++; render(); return; }
+    if ((x = el("[data-wmin]"))) { STATE.week[x.dataset.wmin].min = +x.dataset.v; await save(); render(); toast("Plan updated"); return; }
+    if ((x = el("[data-ovmin]"))) {
+      const k = x.dataset.ovmin; STATE.overrides[k] = { min: +x.dataset.v, label: ($("ovLabel") || {}).value || "" };
+      await save(); P = HW.plan(DATA.items, STATE); daySheet(k); toast("Plan updated"); return;
+    }
+    if ((x = el("[data-ovreset]"))) { delete STATE.overrides[x.dataset.ovreset]; await save(); P = HW.plan(DATA.items, STATE); daySheet(x.dataset.ovreset); return; }
+    if (el("#enableNotif")) {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") { await getSub(true); toast("Notifications on"); }
+      } catch (err) { toast("Couldn't turn on: " + err.message); }
+      render(); return;
+    }
+    if (el("#copySub")) { const v = $("subCode").value; try { await navigator.clipboard.writeText(v); toast("Copied — text it to your dad"); } catch { $("subCode").select(); } STATE.sharedEndpoint = (JSON.parse(v || "{}").endpoint) || ""; save(); return; }
+    if (el("#testNotif")) {
+      const reg = await navigator.serviceWorker.ready, n = HW.notification(P, "afternoon");
+      reg.showNotification(n.title, { body: n.body, icon: "icon-180.png", tag: "hw-test" }); return;
+    }
+    if ((x = el("[data-day]")) && !el(".row[data-id]")) { daySheet(x.dataset.day); return; }
+    if ((x = el(".row[data-id]")) && !x.classList.contains("test")) {
+      // Things checked in first-run setup were turned in earlier, so they don't count as tonight's work.
+      const inSetup = !!document.querySelector(".sheet.show [data-setup-done]");
+      const now = toggleDone(x.dataset.id, inSetup);
+      if (now && navigator.vibrate) navigator.vibrate(15);
+      if (x.closest(".sheet")) { x.classList.toggle("done", now); P = HW.plan(DATA.items, STATE); }
+      else setTimeout(render, now ? 260 : 0);
+      if (now) { x.classList.add("done"); const m = ["Nice.", "One down.", "Done ✓", "Good work.", "Keep it rolling."]; toast(m[Math.floor(Math.random() * m.length)]); }
+    }
+  });
+  document.addEventListener("change", async e => {
+    if (e.target.dataset.wlabel != null) { STATE.week[e.target.dataset.wlabel].label = e.target.value.trim(); await save(); toast("Saved"); }
+    if (e.target.id === "ovLabel") {
+      const k = document.querySelector("[data-ovmin]")?.dataset.ovmin; if (!k) return;
+      const cap = HW.capacity(new Date(k + "T12:00"), STATE);
+      STATE.overrides[k] = { min: cap.min, label: e.target.value.trim() }; await save(); toast("Saved");
+    }
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+
+  // ======= load =======
+  async function load() {
+    try {
+      STATE = await HW.loadState();
+      if (window.EMBEDDED_DATA) DATA = window.EMBEDDED_DATA;
+      else { const r = await fetch("assignments.json?t=" + Date.now(), { cache: "no-store" }); DATA = await r.json(); }
+      render();
+      if (!STATE.setupDone && !$("sheet").classList.contains("show")) setupSheet();
+    } catch (err) {
+      $("h1").textContent = "Couldn't load.";
+      $("view").innerHTML = `<div class="empty">Check your connection and reopen the app.</div>`;
+    }
+  }
+  if ("serviceWorker" in navigator && !window.EMBEDDED_DATA) navigator.serviceWorker.register("sw.js").catch(() => {});
+  load();
+}
+</script>
+</body>
+</html>
