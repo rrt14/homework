@@ -269,7 +269,8 @@
       if (busiest && busiest.load) body += `Busiest night: ${weekday(busiest.date)} (~${busiest.load} min). `;
       if (warn) body += warn.text;
       body += open.length ? ` Tonight: ${open.length} ${open.length === 1 ? "thing" : "things"}, ~${mins} min.` : "";
-      return { title: "Your week ahead", body: cut(body, 230), count: open.length };
+      body += " Different week? Update it in My time.";
+      return { title: "Your week ahead", body: cut(body, 260), count: open.length };
     }
     // afternoon
     if (!open.length) return { title: "Nothing planned tonight 🎉", body: warn ? cut("Heads up: " + warn.text, 200) : "Enjoy it. Open the app if you want to get ahead.", count: 0 };

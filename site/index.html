@@ -119,11 +119,15 @@
   .srow { padding: 12px 14px; border-top: 1px solid var(--line); }
   .srow:first-child { border-top: 0; }
   .srow .top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .srow .top b { width: 92px; flex: none; }
+  .srow .top b { width: 96px; flex: none; }
   .srow input { flex: 1; font: inherit; font-size: 16px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); border-radius: 10px; padding: 8px 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .opt { font: inherit; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 7px 11px; cursor: pointer; min-height: 36px; }
   .opt.on { background: var(--accent); color: white; border-color: var(--accent); }
+  .hint { font-size: 13px; color: var(--soft); margin: -2px 0 7px; }
+  .hint .changed { color: var(--accent); font-weight: 600; }
+  .linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; padding: 0 2px; cursor: pointer; }
+  .wk { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); padding: 10px 14px; background: var(--tint); border-top: 1px solid var(--line); }
   .help { font-size: 15px; color: var(--soft); padding: 12px 14px; }
   .help p { margin: 0 0 8px; }
   button.btn { font: inherit; background: var(--accent); color: white; border: 0; border-radius: 12px; padding: 13px 16px; font-weight: 700; width: 100%; cursor: pointer; }
@@ -180,6 +184,7 @@
   const CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
   const MIN_OPTS = [0, 30, 45, 60, 90, 120, 180];
   const EST_OPTS = [10, 15, 20, 30, 45, 60, 90, 120];
+  const minLabel = v => v === 0 ? "None" : v < 60 ? v + "m" : (v / 60) + (v === 60 ? " hr" : " hrs");
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -338,22 +343,26 @@
   }
 
   function viewSchedule() {
-    header("My time", "Tell the planner when you're busy. It plans homework around practice, plans and family time.");
-    let h = `<h2>A normal week</h2><div class="card">`;
+    header("My time", "For each day, pick how much time is left for homework after practice, games, dinner and family. Be honest, not hopeful: the plan works better.");
+    let h = "";
+    h += `<h2>Next 2 weeks <small>change any day</small></h2><div class="card">`;
+    for (let i = 0; i < 14; i++) {
+      const d = HW.addDays(new Date(), i), k = HW.dayKey(d), cap = HW.capacity(d, STATE);
+      const name = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString([], { weekday: "short", month: "numeric", day: "numeric" });
+      h += `<div class="srow"><div class="top"><b>${name}</b><input data-dlabel="${k}" value="${esc(cap.label)}" placeholder="What's going on?" maxlength="40"></div>
+        <div class="hint">Homework time left${cap.override ? ' · <span class="changed">changed from a normal ' + DAYS[d.getDay()] + '</span> <button class="linkbtn" data-ovreset="' + k + '">reset</button>' : ""}</div>
+        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${cap.min === v ? "on" : ""}" data-ovmin="${k}" data-v="${v}">${minLabel(v)}</button>`).join("")}</div></div>`;
+      if (d.getDay() === 6 && i < 13) h += `<div class="wk">Week of ${HW.addDays(d, 1).toLocaleDateString([], { month: "short", day: "numeric" })}</div>`;
+    }
+    h += `</div><div class="sub">Day off school? Give it more time. Tournament or trip? Set it to None. Check this every Sunday.</div>`;
+    h += `<h2>A normal week <small>the starting point</small></h2><div class="card">`;
     [1, 2, 3, 4, 5, 6, 0].forEach(wd => {
       const w = STATE.week[wd] || { min: 60, label: "" };
-      h += `<div class="srow"><div class="top"><b>${DAYS[wd]}</b><input data-wlabel="${wd}" value="${esc(w.label)}" placeholder="Practice, game, plans…" maxlength="40"></div>
-        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${w.min === v ? "on" : ""}" data-wmin="${wd}" data-v="${v}">${v === 0 ? "None" : v < 60 ? v + "m" : (v / 60) + (v === 60 ? " hr" : " hrs")}</button>`).join("")}</div></div>`;
+      h += `<div class="srow"><div class="top"><b>${DAYS[wd]}</b><input data-wlabel="${wd}" value="${esc(w.label)}" placeholder="e.g. Football 4–6" maxlength="40"></div>
+        <div class="hint">Homework time left on a usual ${DAYS[wd]}</div>
+        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${w.min === v ? "on" : ""}" data-wmin="${wd}" data-v="${v}">${minLabel(v)}</button>`).join("")}</div></div>`;
     });
-    h += `</div><div class="sub">The buttons are how much homework time you realistically have that day. For one-off things (a party, a trip), tap the day in Month or Week.</div>`;
-
-    const ov = Object.entries(STATE.overrides).filter(([k]) => k >= HW.dayKey(new Date())).sort();
-    if (ov.length) {
-      h += `<h2>Special days</h2><div class="card">` + ov.map(([k, v]) => {
-        const d = new Date(k + "T12:00");
-        return `<div class="row" data-day="${k}" style="cursor:pointer"><div class="main"><div class="title">${d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}${v.label ? " · " + esc(v.label) : ""}</div><div class="meta">${v.min ? v.min + " min of homework time" : "No homework time"}</div></div><span class="go">›</span></div>`;
-      }).join("") + `</div>`;
-    }
+    h += `</div><div class="sub">Example: practice 4–6, home by 6:30, dinner — maybe <b>1 hr</b> left. Game night: <b>None</b>. A normal night: <b>1.5–2 hrs</b>.</div>`;
 
     h += `<h2>Notifications</h2><div class="card" id="notifCard">${notifHTML()}</div>`;
     h += `<h2>How it works</h2><div class="card"><div class="help">
@@ -423,8 +432,8 @@
     h += `<h2>Due this day</h2><div class="card">${due.length ? due.map(t => rowHTML(t, { noMins: true })).join("") : `<div class="empty">Nothing due.</div>`}</div>`;
     if (pd) h += `<h2>Planned work <small>${pd.load} min</small></h2><div class="card">${pd.tasks.length ? pd.tasks.map(t => rowHTML(t, { reason: true, noLink: true })).join("") : `<div class="empty">Nothing planned.</div>`}</div>`;
     if (!isPast) {
-      h += `<h2>Homework time this day</h2><div class="card"><div class="srow"><div class="top"><input id="ovLabel" value="${esc(cap.label)}" placeholder="What's going on? (game, party, family dinner…)" maxlength="40"></div>
-        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${cap.min === v ? "on" : ""}" data-ovmin="${k}" data-v="${v}">${v === 0 ? "None" : v < 60 ? v + "m" : (v / 60) + (v === 60 ? " hr" : " hrs")}</button>`).join("")}</div></div>
+      h += `<h2>Homework time left this day</h2><div class="card"><div class="srow"><div class="top"><input id="ovLabel" value="${esc(cap.label)}" placeholder="What's going on? (game, party, family dinner…)" maxlength="40"></div><div class="hint">How much time is left for homework, after everything else?</div>
+        <div class="chips">${MIN_OPTS.map(v => `<button class="opt ${cap.min === v ? "on" : ""}" data-ovmin="${k}" data-v="${v}">${minLabel(v)}</button>`).join("")}</div></div>
         ${cap.override ? `<div style="padding:0 14px 14px"><button class="small-btn" data-ovreset="${k}">Reset to a normal ${DAYS[d.getDay()]}</button></div>` : ""}</div>`;
     }
     h += `<div style="height:14px"></div><button class="btn ghost" data-close>Done</button>`;
@@ -476,10 +485,12 @@
     if (el("#mNext")) { monthOffset++; render(); return; }
     if ((x = el("[data-wmin]"))) { STATE.week[x.dataset.wmin].min = +x.dataset.v; await save(); render(); toast("Plan updated"); return; }
     if ((x = el("[data-ovmin]"))) {
-      const k = x.dataset.ovmin; STATE.overrides[k] = { min: +x.dataset.v, label: ($("ovLabel") || {}).value || "" };
-      await save(); P = HW.plan(DATA.items, STATE); daySheet(k); toast("Plan updated"); return;
+      const k = x.dataset.ovmin, inSheet = !!x.closest(".sheet");
+      const lbl = (inSheet ? $("ovLabel") : document.querySelector(`[data-dlabel="${k}"]`)) || {};
+      STATE.overrides[k] = { min: +x.dataset.v, label: (lbl.value || "").trim() };
+      await save(); P = HW.plan(DATA.items, STATE); inSheet ? daySheet(k) : render(); toast("Plan updated"); return;
     }
-    if ((x = el("[data-ovreset]"))) { delete STATE.overrides[x.dataset.ovreset]; await save(); P = HW.plan(DATA.items, STATE); daySheet(x.dataset.ovreset); return; }
+    if ((x = el("[data-ovreset]"))) { const inSheet = !!x.closest(".sheet"); delete STATE.overrides[x.dataset.ovreset]; await save(); P = HW.plan(DATA.items, STATE); inSheet ? daySheet(x.dataset.ovreset) : render(); return; }
     if (el("#enableNotif")) {
       try {
         const perm = await Notification.requestPermission();
@@ -504,6 +515,12 @@
     }
   });
   document.addEventListener("change", async e => {
+    if (e.target.dataset.dlabel) {
+      const k = e.target.dataset.dlabel, cap = HW.capacity(new Date(k + "T12:00"), STATE), v = e.target.value.trim();
+      const w = STATE.week[new Date(k + "T12:00").getDay()] || {};
+      if (!cap.override && v === (w.label || "")) return;
+      STATE.overrides[k] = { min: cap.min, label: v }; await save(); render(); toast("Saved"); return;
+    }
     if (e.target.dataset.wlabel != null) { STATE.week[e.target.dataset.wlabel].label = e.target.value.trim(); await save(); toast("Saved"); }
     if (e.target.id === "ovLabel") {
       const k = document.querySelector("[data-ovmin]")?.dataset.ovmin; if (!k) return;
